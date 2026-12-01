@@ -1,0 +1,131 @@
+{
+    "detailDelayMs": 500,
+    "items": [
+        {
+            "name": "🍎Apple·Music",
+            "cate": "音乐",
+            "image": "https://img.meituan.net/csc/23a167961807286d10672ab812e6377d12510.webp",
+            "url": "https://am-4u2.pages.dev/"
+        },
+        {
+            "name": "🎭TV·Music",
+            "cate": "音乐",
+            "image": "https://img.meituan.net/content/320c970e26825886ffe543e0f2149d6120110.webp",
+            "url": "https://hanruo6.github.io/Aurora/html/AppleMusicTV.html"
+        },
+        {
+            "name": "🎧音乐·合集",
+            "cate": "音乐",
+            "image": "https://img.meituan.net/csc/f92e6d031528c7b6a320d86b41fa14a023648.webp",
+            "url": "https://q-16a.pages.dev/"
+        },
+        {
+            "name": "🎦直播·聚合",
+            "cate": "直播",
+            "image": "https://img.meituan.net/csc/d35667da0c272eed71b2398d86985a5933926.webp",
+            "url": "https://live-a3r.pages.dev/"
+        },
+        {
+            "name": "🌐Emby·服务器",
+            "cate": "影视",
+            "image": "https://img.meituan.net/content/d0512614dfcc2d218a99715a6b15450a6016.webp",
+            "url": "https://hanruo6.github.io/Aurora/html/emby260906.html"
+        },
+        {
+            "name": "Ⓜ️POMO·赛博",
+            "cate": "影视",
+            "image": "https://img.meituan.net/csc/d26ccc1290aa2d7df9cdf4d571fa038138594.webp",
+            "url": "https://cyber.920410.xyz/"
+        },
+        {
+            "name": "😎玩偶·聚合",
+            "cate": "影视",
+            "image": "https://cik07-cos.7moor-fs2.com/im/4d2c3f00-7d4c-11e5-af15-41bf63ae4ea0/27d60cd7c9df4eed/IMG_20260922_004234_1.webp",
+            "url": "https://hanruo6.github.io/Aurora/html/wogg0922.html"
+        },
+        {
+            "name": "🎎玩偶·聚合",
+            "cate": "影视",
+            "image": "https://cik07-cos.7moor-fs2.com/im/4d2c3f00-7d4c-11e5-af15-41bf63ae4ea0/27d60cd7c9df4eed/IMG_20260922_004234_1.webp",
+            "url": "https://hanruo6.github.io/Aurora/wogg.html"
+        },
+        {
+            "name": "🔵泡泡龙大冒险",
+            "cate": "游戏",
+            "image": "https://www.haiwaiqipai.com/img/BubblePopQuest.jpg",
+            "url": "https://www.y7x7.com/game/bubbleshooter/index.html"
+        },
+        {
+            "name": "💣欢乐斗地主",
+            "cate": "游戏",
+            "image": "https://www.y7x7.com/image/DouDiZhu.jpg",
+            "url": "https://www.y7x7.com/game/doudizhu/index.html"
+        },
+        {
+            "name": "🀄中国麻将",
+            "cate": "游戏",
+            "image": "https://www.y7x7.com/image/ChineseMahjong.jpg",
+            "url": "https://www.y7x7.com/game/chinese-mahjong/index.html"
+        },
+        {
+            "name": "🍓连连看",
+            "cate": "游戏",
+            "image": "https://www.y7x7.com/image/LianLianKan.jpg",
+            "url": "https://www.y7x7.com/game/lianliankan/index.html"
+        },
+        {
+            "name": "🎱打台球",
+            "cate": "游戏",
+            "image": "https://www.y7x7.com/image/Pool.jpg",
+            "url": "https://www.y7x7.com/game/pool/index.html"
+        },
+        {
+            "name": "🎯五子棋",
+            "cate": "游戏",
+            "image": "https://www.y7x7.com/image/WuZiQi.jpg",
+            "url": "https://www.y7x7.com/game/wuziqi/index.html"
+        },
+        {
+            "name": "🦕恐龙快打",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/arcadepic/dino.png",
+            "url": "https://www.yikm.net/play?id=5334"
+        },
+        {
+            "name": "🎭三国战纪",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/arcadepic/kovsh103.png",
+            "url": "https://www.yikm.net/play?id=9259"
+        },
+        {
+            "name": "🚀合金弹头",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/arcadepic/Mslug1.png",
+            "url": "https://www.yikm.net/play?id=5319"
+        },
+        {
+            "name": "💥魂斗罗",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/fcpic/sj/436a.png",
+            "url": "https://www.yikm.net/play?id=4137"
+        },
+        {
+            "name": "🛡️拳皇97",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/arcadepic/kof97.png",
+            "url": "https://www.yikm.net/play?id=5334"
+        },
+        {
+            "name": "🎭侍魂",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/arcadepic/samsho.png",
+            "url": "https://www.yikm.net/play?id=24754"
+        },
+        {
+            "name": "⚔️爆烈人",
+            "cate": "游戏",
+            "image": "https://img.1990i.com/arcadepic/breakers.png",
+            "url": "https://www.yikm.net/play?id=25360"
+        }
+    ]
+}
