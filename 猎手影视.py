@@ -58,21 +58,24 @@ class Spider(Spider):
         data = self.fetch(f"{self.host}/api/v1/app/config?pack={bba[0]}&signature={bba[1]}", headers=self.header()).text
         data1 = self.aes(data)
         dy = {"class":"类型","area":"地区","lang":"语言","year":"年份","letter":"字母","by":"排序","sort":"排序"}
-        data1['data']['movie_screen']['sort'].pop(0)
-        for item in data1['data']['movie_screen']['sort']:
-            item['n'] = item.pop('name')
-            item['v'] = item.pop('value')
-        for item in data1['data']['movie_screen']['filter']:
+        movie_screen = (data1.get('data') or {}).get('movie_screen') or {}
+        sort_list = movie_screen.get('sort') or []
+        if sort_list:
+            sort_list.pop(0)
+        for item in sort_list:
+            item['n'] = item.pop('name', '')
+            item['v'] = item.pop('value', '')
+        for item in movie_screen.get('filter') or []:
             has_non_empty_field = False
-            classes.append({"type_name": item["name"], "type_id": str(item["id"])})
+            classes.append({"type_name": item.get("name", ""), "type_id": str(item.get("id", ""))})
             for key in dy:
                 if key in item and item[key]:
                     has_non_empty_field = True
                     break
             if has_non_empty_field:
-                filters[str(item["id"])] = []
-                filters[str(item["id"])].append(
-                    {"key": 'sort', "name": '排序', "value": data1['data']['movie_screen']['sort']})
+                filters[str(item.get("id", ""))] = []
+                filters[str(item.get("id", ""))].append(
+                    {"key": 'sort', "name": '排序', "value": sort_list})
                 for dkey in item:
                     if dkey in dy and item[dkey]:
                         item[dkey].pop(0)
@@ -81,7 +84,7 @@ class Spider(Spider):
                             for value in item[dkey]
                             if value.strip() != ""
                         ]
-                        filters[str(item["id"])].append(
+                        filters[str(item.get("id", ""))].append(
                             {"key": dkey, "name": dy[dkey], "value": value_array}
                         )
         result["class"] = classes
@@ -93,8 +96,8 @@ class Spider(Spider):
         url = f'{self.host}/api/v1/movie/index_recommend?pack={bba[0]}&signature={bba[1]}'
         data = self.fetch(url, headers=self.header()).json()
         videos = []
-        for item in data['data']:
-            if len(item['list']) > 0:
+        for item in data.get('data') or []:
+            if len(item.get('list') or []) > 0:
                 for it in item['list']:
                     try:
                         videos.append(self.voides(it))
@@ -104,6 +107,7 @@ class Spider(Spider):
         return result
 
     def categoryContent(self, tid, pg, filter, extend):
+        extend = extend or {}
         body = {"type_id": tid, "sort": extend.get("sort", "by_default"), "class": extend.get("class", "类型"),
                 "area": extend.get("area", "地区"), "year": extend.get("year", "年份"), "page": str(pg),
                 "pageSize": "21"}
@@ -126,17 +130,17 @@ class Spider(Spider):
         bba = self.url(body)
         url = f'{self.host}/api/v1/movie/detail?pack={bba[0]}&signature={bba[1]}'
         data = self.fetch(url, headers=self.header()).json()['data']
-        video = {'vod_name': data.get('name'),'type_name': data.get('type_name'),'vod_year': data.get('year'),'vod_area': data.get('area'),'vod_remarks': data.get('dynami'),'vod_content': data.get('content')}
+        video = {'vod_name': data.get('name'),'type_name': data.get('type_name'),'vod_year': data.get('year'),'vod_area': data.get('area'),'vod_remarks': data.get('dynamic'),'vod_content': data.get('content')}
         # 供播放兜底使用: 记录影片id与线路名->code映射
         self._vid = ids[0]
         self._line_code = {}
         # 线路按优先级排序(未列出的保持原顺序在后)
         order = self._LINE_ORDER
-        lines = sorted(data["play_from"], key=lambda l: order.index(l['name']) if l['name'] in order else len(order))
+        lines = sorted(data.get("play_from") or [], key=lambda l: order.index(l['name']) if l.get('name') in order else len(order))
         entries = []  # [名称, 集数串]
         tasks = []
         for itt in lines:
-            self._line_code[itt["name"]] = itt["code"]
+            self._line_code[itt.get("name", "")] = itt.get("code", "")
             if len(itt["list"]) > 0:
                 entries.append([itt["name"], self.playeach(itt['list'])])
             else:
@@ -161,7 +165,7 @@ class Spider(Spider):
                 "res_type": "by_movie_name"}
         bba = self.url(body)
         url = f"{self.host}/api/v1/movie/search?pack={bba[0]}&signature={bba[1]}"
-        data = self.fetch(url, headers=self.header()).json()['data'].get('list')
+        data = (self.fetch(url, headers=self.header()).json().get('data') or {}).get('list') or []
         videos = []
         for it in data:
             try:
@@ -183,7 +187,9 @@ class Spider(Spider):
             except Exception:
                 url = ''
         if url and ('.jpg' in url or '.jpeg' in url or '.png' in url):
-            url = self.getProxyUrl() + "&url=" + b64encode(url.encode('utf-8')).decode('utf-8') + "&type=m3u8"
+            b64 = b64encode(url.encode('utf-8')).decode('utf-8')
+            b64 = b64.replace('+', '-').replace('/', '_').replace('=', '')  # URL-safe, 避免 + / = 在 query 中丢失
+            url = self.getProxyUrl() + "&url=" + b64 + "&type=m3u8"
         result = {}
         result["parse"] = 0
         result["url"] = url
@@ -192,13 +198,15 @@ class Spider(Spider):
         return result
 
     def localProxy(self, param):
-        url = b64decode(param["url"]).decode('utf-8')
+        b64 = param["url"].replace('-', '+').replace('_', '/')
+        b64 += '=' * (-len(b64) % 4)
+        url = b64decode(b64).decode('utf-8')
         durl = url[:url.rfind('/')]
         data = self.fetch(url, headers=self.header()).content.decode("utf-8")
         lines = data.strip().split('\n')
-        for index, string in enumerate(lines):
-            if '#EXT' not in string and 'http' not in string:
-                lines[index] = durl + ('' if string.startswith('/') else '/') + string
+        for index, line in enumerate(lines):
+            if '#EXT' not in line and 'http' not in line:
+                lines[index] = durl + ('' if line.startswith('/') else '/') + line
         data = '\n'.join(lines)
         return [200, "application/vnd.apple.mpegurl", data]
 
@@ -222,8 +230,8 @@ class Spider(Spider):
         # 二次解析(parse_url), 返回最终播放地址; 失败返回 ''
         ckey = (from_code, play_url, str(episode_id))
         hit = self._res_cache.get(ckey)
-        if hit:
-            return hit  # 同一集已解析过, 直接复用省一次请求
+        if hit and time.time() - hit[0] < self._CACHE_TTL:
+            return hit[1]  # 同一集刚解析过, 直接复用省一次请求
         # 服务端对请求突发限流(返回空data), 失败时退避重试一次
         for attempt in range(2):
             try:
@@ -239,7 +247,7 @@ class Spider(Spider):
                             url = url1
                     except Exception:
                         pass
-                    self._res_cache[ckey] = url
+                    self._res_cache[ckey] = (time.time(), url)
                     return url
             except Exception:
                 pass
@@ -247,21 +255,40 @@ class Spider(Spider):
                 time.sleep(1.2)  # 限流退避后重试
         return ''
 
-    _res_cache = {}    # (线路code, play_url, episode_id) -> 已解析地址: 二次解析结果复用
+    _res_cache = {}    # (线路code, play_url, episode_id) -> (解析时间, 已解析地址)
+    _CACHE_TTL = 600   # 解析出的播放地址带时效令牌(verify=...), 缓存过期必须重新解析
 
     def device_id(self):
         characters = string.ascii_lowercase + string.digits
         random_string = ''.join(random.choices(characters, k=32))
         return random_string
 
+    _API_FALLBACK = 'https://app-site.ecoliving168.com'  # domain_v5.json 所在站点, 同时提供同样的 api 接口
+
     def gethost(self):
         headers = {
             'User-Agent': 'okhttp/4.9.2',
             'Connection': 'Keep-Alive',
         }
-        response = self.fetch('https://app-site.ecoliving168.com/domain_v5.json', headers=headers).json()
-        url = response['api_service'].replace('/api/', '')
-        return url
+        candidates = []
+        try:
+            response = self.fetch('https://app-site.ecoliving168.com/domain_v5.json', headers=headers).json()
+            url = (response.get('api_service') or '').replace('/api/', '')
+            if url:
+                candidates.append(url)
+        except Exception:
+            pass
+        candidates.append(self._API_FALLBACK)
+        # 依次探活: 只有真正返回 JSON 的域名才可用(被墙/被限的域名会返回 HTML 错误页)
+        for host in candidates:
+            try:
+                resp = self.fetch(f'{host}/api/v1/app/config', headers=headers)
+                text = (resp.text or '').strip()
+                if text.startswith('{') and resp.status_code < 500:
+                    return host
+            except Exception:
+                continue
+        return candidates[0]
 
     def header(self):
         # 时间戳随请求刷新, 避免进程长时间运行后签名时间过期导致接口失败
@@ -271,7 +298,10 @@ class Spider(Spider):
             'Accept': 'application/prs.55App.v2+json',
             'timestamp': self.t,
             'x-client-setting': '{"pure-mode":1}',
-            'x-client-uuid': '{"device_id":' + self.device + '}, "type":1,"brand":"Redmi", "model":"M2012K10C", "system_version":30, "sdk_version":"3.1.0.7"}',
+            'x-client-uuid': json.dumps({
+                "device_id": self.device, "type": 1, "brand": "Redmi",
+                "model": "M2012K10C", "system_version": 30, "sdk_version": "3.1.0.7"
+            }, separators=(',', ':')),
             'x-client-version': '3096 '
         }
         return headers
@@ -305,7 +335,7 @@ class Spider(Spider):
     def playeach(self,data):
         play_urls = []
         for it in data:
-            if re.search(r"mp4|m3u8", it["play_url"]):
+            if re.search(r"mp4|m3u8", it.get("play_url") or ""):
                 play_urls.append(f"{it['episode_name']}${it['play_url']}")
             else:
                 play_urls.append(
@@ -325,7 +355,8 @@ class Spider(Spider):
             return voide
 
     def aes(self, text):
-        text = text.replace('-', '+').replace('_', '/') + '=='
+        text = text.replace('-', '+').replace('_', '/')
+        text += '=' * (-len(text) % 4)  # 按需补齐 padding, 固定加 '==' 在部分长度下会报 Invalid base64
         key = b"e6d5de5fcc51f53d"
         iv = b"2f13eef7dfc6c613"
         cipher = AES.new(key, AES.MODE_CBC, iv)
